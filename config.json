@@ -1,0 +1,44 @@
+{
+  "check_interval_seconds": 60,
+  "jitter_seconds": 10,
+  "timeout_seconds": 15,
+  "max_consecutive_blocks": 3,
+  "repeat_notify_seconds": 0,
+  "proxy": "",
+  "targets": [
+    {
+      "name": "ZgoVPS 洛杉矶全球 VPS",
+      "url": "https://clients.zgovps.com/index.php?/cart/los-angeles-global-vps/",
+      "enabled": true,
+      "watch_plans": []
+    }
+  ],
+  "notify": {
+    "console_beep": true,
+    "desktop_popup": true,
+    "open_browser_on_restock": false,
+    "notify_on_block": true,
+    "pushplus": {
+      "enabled": false,
+      "token": ""
+    },
+    "serverchan": {
+      "enabled": false,
+      "sendkey": ""
+    },
+    "bark": {
+      "enabled": false,
+      "url": ""
+    },
+    "telegram": {
+      "enabled": false,
+      "bot_token": "",
+      "chat_id": ""
+    },
+    "webhook": {
+      "enabled": false,
+      "type": "generic",
+      "url": ""
+    }
+  }
+}
