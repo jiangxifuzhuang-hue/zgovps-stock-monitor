@@ -1,0 +1,72 @@
+name: ZgoVPS 补货监控
+
+on:
+  schedule:
+    # 每 5 分钟检测一次（公开仓库免费不限量；若设为私有仓库建议改为 */10 * * * * 以免超出每月 2000 分钟免费额度）
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_notify:
+        description: "勾选后发送一条测试推送到手机（验证配置是否生效）"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: zgovps-stock-monitor
+  cancel-in-progress: false
+
+jobs:
+  check-stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 恢复上次库存状态
+        if: ${{ !inputs.test_notify }}
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: zgovps-state-${{ github.run_id }}
+          restore-keys: |
+            zgovps-state-
+
+      - name: 执行测试推送
+        if: ${{ inputs.test_notify }}
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WEBHOOK_TYPE: ${{ secrets.WEBHOOK_TYPE }}
+        run: python monitor.py --test-notify
+
+      - name: 检测 ZgoVPS 库存并按需推送
+        if: ${{ !inputs.test_notify }}
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WEBHOOK_TYPE: ${{ secrets.WEBHOOK_TYPE }}
+          WATCH_PLANS: ${{ vars.WATCH_PLANS }}
+        run: python monitor.py --check-and-notify
+
+      - name: 保存本次库存状态
+        if: ${{ success() && !inputs.test_notify }}
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: zgovps-state-${{ github.run_id }}
